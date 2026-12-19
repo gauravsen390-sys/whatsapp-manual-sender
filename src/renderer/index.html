@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp 1-by-1 Manual Sender &amp; Pacing Helper</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">WA</div>
+        <div>
+          <h1>WhatsApp 1-by-1 Manual Sender</h1>
+          <p class="subtitle">Safe Manual Pacing &amp; Template Rotation — No Bots, No Automation</p>
+        </div>
+      </div>
+
+      <div class="summary-bar" id="summaryBar">
+        <div class="stat-pill stat-total">
+          <span class="stat-label">Total</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-pill stat-sent">
+          <span class="stat-label">Sent</span>
+          <span class="stat-value" id="statSent">0</span>
+        </div>
+        <div class="stat-pill stat-pending">
+          <span class="stat-label">Pending</span>
+          <span class="stat-value" id="statPending">0</span>
+        </div>
+        <div class="stat-pill stat-batch">
+          <span class="stat-label">Batch</span>
+          <span class="stat-value" id="statBatch">0 / 10</span>
+        </div>
+        <div class="stat-pill stat-today" id="todayPill">
+          <span class="stat-label">Today</span>
+          <span class="stat-value" id="statToday">0 / 40</span>
+        </div>
+        <div class="stat-pill stat-cooldown ready" id="cooldownPill">
+          <span class="stat-label">Pacing</span>
+          <span class="stat-value" id="statCooldown">Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Settings & Pacing Bar -->
+    <section class="card settings-bar">
+      <div class="setting-item">
+        <label for="countryCodeInput">Default Country Code</label>
+        <input type="text" id="countryCodeInput" value="91" maxlength="5" placeholder="91" />
+      </div>
+      <div class="setting-item">
+        <label for="cooldownInput">Cooldown Timer (sec)</label>
+        <input type="number" id="cooldownInput" value="25" min="0" max="600" />
+      </div>
+      <div class="setting-item">
+        <label for="batchLimitInput">Batch Break Every (msgs)</label>
+        <input type="number" id="batchLimitInput" value="10" min="1" max="100" />
+      </div>
+      <div class="setting-item">
+        <label for="dailyLimitInput">Daily Safety Limit (msgs)</label>
+        <input type="number" id="dailyLimitInput" value="40" min="1" max="500" />
+      </div>
+      <div class="setting-note">
+        <span class="badge-safe">Anti-Ban Rule</span>
+        <span>Wait for cooldown between sends &amp; take a 15–20 min break after each batch.</span>
+      </div>
+    </section>
+
+    <!-- Setup Grid: Importer + Templates -->
+    <section class="setup-grid">
+      <!-- Contact Importer -->
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>1. Contact Importer</h2>
+          <label class="btn btn-secondary btn-sm file-btn">
+            Upload CSV
+            <input type="file" id="csvFileInput" accept=".csv,.txt,.tsv" hidden />
+          </label>
+        </div>
+        <p class="hint">
+          Paste <code>Name, Phone</code> or tab-separated <code>Name &#8677; Phone</code> (supports commas inside names).
+          Auto-cleans spaces, <code>+</code>, dashes, and leading <code>0</code> on 11-digit numbers.
+        </p>
+        <textarea
+          id="contactPasteInput"
+          rows="7"
+          placeholder="Example:&#10;Sharma Electronics, 9876543210&#10;Cafe Delight, Sector 18, +91 98765-43211&#10;Gupta Traders&#9;09876543212"
+        ></textarea>
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="importContactsBtn">Import Contacts</button>
+          <button class="btn btn-ghost" id="clearPasteBtn">Clear Box</button>
+          <span class="inline-status" id="importStatus"></span>
+        </div>
+      </div>
+
+      <!-- Message Templates & Rotation -->
+      <div class="card panel">
+        <div class="panel-header">
+          <h2>2. Message Templates &amp; Rotation (<code>{name}</code>)</h2>
+          <button class="btn btn-ghost btn-sm" id="resetTemplatesBtn">Reset Default 20</button>
+        </div>
+        <p class="hint">
+          20 editable templates rotate automatically across contacts so every message isn't identical.
+        </p>
+        <div class="template-tabs" id="templateTabs"></div>
+        <div class="template-editors" id="templateEditors"></div>
+      </div>
+    </section>
+
+    <!-- 1-by-1 Send Table -->
+    <section class="card table-section">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <h2>3. 1-by-1 Send Queue</h2>
+          <div class="filter-pills">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="pending">Pending</button>
+            <button class="filter-btn" data-filter="sent">Sent</button>
+          </div>
+          <input type="search" id="searchInput" class="search-input" placeholder="Search name or phone..." />
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-primary btn-sm" id="sendNextPendingBtn">Send Next Pending</button>
+          <button class="btn btn-secondary btn-sm" id="resetSentBtn">Reset Sent Status</button>
+          <button class="btn btn-danger btn-sm" id="clearAllBtn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 48px;">#</th>
+              <th style="width: 180px;">Name</th>
+              <th style="width: 145px;">Cleaned Phone</th>
+              <th>Live Message Preview</th>
+              <th style="width: 100px;">Status</th>
+              <th style="width: 260px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTableBody">
+            <tr class="empty-row">
+              <td colspan="6">No contacts yet. Paste contacts or upload a CSV above to begin.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Batch Break Reminder Modal -->
+  <div class="modal-backdrop hidden" id="batchBreakModal">
+    <div class="modal-card">
+      <div class="modal-icon">&#9200;</div>
+      <h3>Batch Break Reminder</h3>
+      <p id="batchBreakMessage">
+        You have sent 10 messages in this batch. Please take a <strong>15–20 minute break</strong> before continuing to keep your WhatsApp account safe from bans.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="ackBreakBtn">Got It — Start Next Batch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daily Safety Limit Modal -->
+  <div class="modal-backdrop hidden" id="dailyLimitModal">
+    <div class="modal-card modal-danger">
+      <div class="modal-icon">&#9888;&#65039;</div>
+      <h3>Daily Safety Limit Reached</h3>
+      <p id="dailyLimitMessage">
+        You have already sent 40 messages today. Sending more in one day increases the risk of a WhatsApp ban.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="stopForTodayBtn">Stop for Today (Safe)</button>
+        <button class="btn btn-ghost" id="overrideDailyLimitBtn">Send Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../core/logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+whatsapp-sender-state.json
+android-app/release.keystore
+*.apk
+*.idsig

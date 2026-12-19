@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Sync web assets into Android app
+        run: |
+          mkdir -p android-app/app/src/main/assets
+          cp src/renderer/index.html android-app/app/src/main/assets/index.html
+          cp src/renderer/styles.css android-app/app/src/main/assets/styles.css
+          cp src/renderer/app.js android-app/app/src/main/assets/app.js
+          cp src/core/logic.js android-app/app/src/main/assets/logic.js
+          sed -i 's|\.\./core/logic\.js|logic.js|g' android-app/app/src/main/assets/index.html
+
+      - name: Build Debug APK
+        working-directory: android-app
+        run: gradle assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatsapp-manual-sender-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk

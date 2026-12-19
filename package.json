@@ -1,0 +1,57 @@
+{
+  "name": "whatsapp-manual-sender",
+  "version": "1.0.0",
+  "description": "WhatsApp 1-by-1 Manual Sender & Pacing Helper (Anti-Ban Safe Desktop App)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "termux": "node src/termux-server.js",
+    "test": "node --test tests/logic.test.js",
+    "build:win": "electron-builder --win",
+    "build:portable": "electron-builder --win portable"
+  },
+  "keywords": [
+    "whatsapp",
+    "manual-sender",
+    "pacing",
+    "electron",
+    "anti-ban"
+  ],
+  "author": "Priyanshu Digital Services",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.priyanshudigital.whatsappmanualsender",
+    "productName": "WhatsApp Manual Sender",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

@@ -42,6 +42,7 @@ const assetsDir = path.join(workDir, 'assets');
 console.log('Step 1/6: Copying web assets...');
 fs.copyFileSync(path.join(ROOT, 'src', 'renderer', 'styles.css'), path.join(assetsDir, 'styles.css'));
 fs.copyFileSync(path.join(ROOT, 'src', 'renderer', 'app.js'), path.join(assetsDir, 'app.js'));
+fs.copyFileSync(path.join(ROOT, 'src', 'renderer', 'icon.png'), path.join(assetsDir, 'icon.png'));
 fs.copyFileSync(path.join(ROOT, 'src', 'core', 'logic.js'), path.join(assetsDir, 'logic.js'));
 const indexHtml = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'index.html'), 'utf8')
   .replace('../core/logic.js', 'logic.js');

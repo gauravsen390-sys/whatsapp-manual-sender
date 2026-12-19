@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -13,8 +14,11 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final String LIVE_URL = "https://gauravsen390-sys.github.io/whatsapp-manual-sender/";
+    private static final String OFFLINE_URL = "file:///android_asset/index.html";
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private boolean fellBackToOffline = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,6 +32,7 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
         settings.setAllowFileAccessFromFileURLs(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setSupportMultipleWindows(true);
 
         webView.setWebViewClient(new WebViewClient() {
@@ -39,6 +44,14 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleExternalUrl(url);
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame() && !fellBackToOffline) {
+                    fellBackToOffline = true;
+                    view.loadUrl(OFFLINE_URL);
+                }
             }
         });
 
@@ -80,7 +93,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl("file:///android_asset/index.html");
+        webView.loadUrl(LIVE_URL);
     }
 
     private boolean handleExternalUrl(String url) {

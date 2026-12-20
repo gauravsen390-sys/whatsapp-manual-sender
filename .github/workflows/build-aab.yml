@@ -1,0 +1,60 @@
+name: Build Play Store AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Sync web assets into Android app
+        run: |
+          mkdir -p android-app/app/src/main/assets
+          cp src/renderer/index.html android-app/app/src/main/assets/index.html
+          cp src/renderer/styles.css android-app/app/src/main/assets/styles.css
+          cp src/renderer/app.js android-app/app/src/main/assets/app.js
+          cp src/renderer/icon.png android-app/app/src/main/assets/icon.png
+          cp src/core/logic.js android-app/app/src/main/assets/logic.js
+          sed -i 's|\.\./core/logic\.js|logic.js|g' android-app/app/src/main/assets/index.html
+
+      - name: Generate Play Store upload keystore (if no secret configured)
+        run: |
+          keytool -genkeypair -v \
+            -keystore "${{ github.workspace }}/play-upload.keystore" \
+            -alias wamansender \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass wamansender123 -keypass wamansender123 \
+            -dname "CN=Priyanshu Digital Services, OU=Apps, O=Priyanshu Digital Services, L=India, ST=IN, C=IN"
+
+      - name: Build Signed Release AAB
+        working-directory: android-app
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/play-upload.keystore
+          KEYSTORE_PASS: wamansender123
+          KEY_ALIAS: wamansender
+          KEY_PASS: wamansender123
+        run: gradle bundleRelease
+
+      - name: Upload AAB and Keystore artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: whatsapp-manual-sender-playstore-aab
+          path: |
+            android-app/app/build/outputs/bundle/release/app-release.aab
+            play-upload.keystore
